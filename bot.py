@@ -14,13 +14,13 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 # ============================================================
-# CONFIG — HARDCODED (no env vars needed)
+# CONFIG — ENVIRONMENT VARIABLES
 # ============================================================
-BOT_TOKEN       = ""
-ADMIN_BOT_TOKEN = ""
-ADMIN_CHAT_ID   = 8704613141
-GH_GIST_ID      = ""
-GH_TOKEN        = ""
+BOT_TOKEN       = os.environ.get("BOT_TOKEN", "")
+ADMIN_BOT_TOKEN = os.environ.get("ADMIN_BOT_TOKEN", BOT_TOKEN)
+ADMIN_CHAT_ID   = int(os.environ.get("ADMIN_CHAT_ID", "8704613141"))
+GH_GIST_ID      = os.environ.get("GH_GIST_ID", "")
+GH_TOKEN        = os.environ.get("GH_TOKEN", "")
 
 CHANNEL = "@zyksufirst"
 DEV_CREDIT = "@zyksu"
@@ -1303,11 +1303,11 @@ def run_health_server():
 # MAIN
 # ============================================================
 def main():
-    if not BOT_TOKEN or BOT_TOKEN == "PASTE_BOT_TOKEN_HERE":
-        print("❌ BOT_TOKEN not set. Edit the top of this file.")
+    if not BOT_TOKEN:
+        print("❌ BOT_TOKEN not set. Set the environment variable.")
         return
     load_db()
-    if GH_GIST_ID and GH_TOKEN and GH_GIST_ID != "PASTE_GIST_ID_HERE":
+    if GH_GIST_ID and GH_TOKEN:
         gist_push({"users": users_db, "daily_leaderboard": daily_leaderboard})
     threading.Thread(target=_gist_pusher, daemon=True).start()
     threading.Thread(target=run_health_server, daemon=True).start()
